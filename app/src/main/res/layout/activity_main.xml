@@ -11,7 +11,6 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Vakrokti horizontal lockup -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -51,7 +50,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Hairline rule -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
@@ -59,7 +57,6 @@
             android:layout_marginBottom="20dp"
             android:background="@color/vak_hairline" />
 
-        <!-- Metrics Card (Parchment surface) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -77,7 +74,6 @@
                 android:textSize="10sp"
                 android:textStyle="bold" />
 
-            <!-- Header row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -131,7 +127,6 @@
                 android:layout_height="1dp"
                 android:background="@color/vak_hairline" />
 
-            <!-- Today -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -190,7 +185,6 @@
                 android:layout_height="1dp"
                 android:background="@color/vak_hairline" />
 
-            <!-- Yesterday -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -246,7 +240,6 @@
                 android:layout_height="1dp"
                 android:background="@color/vak_hairline" />
 
-            <!-- This month -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -309,7 +302,6 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- Action buttons -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -343,7 +335,6 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Auto-refresh schedule card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -378,7 +369,6 @@
                 android:layout_marginTop="10dp" />
         </LinearLayout>
 
-        <!-- Widget setup hint -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

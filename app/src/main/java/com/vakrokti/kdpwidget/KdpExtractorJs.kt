@@ -9,9 +9,58 @@ object KdpExtractorJs {
         "(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36"
 
     /**
+     * Injected early to track active fetch/XHR calls so tab clicks wait for
+     * Amazon KDP's API response to complete before reading the updated cards.
+     */
+    val NETWORK_HOOK_SCRIPT: String = """
+(function() {
+  if (window.__vakroktiNetHooked) return;
+  window.__vakroktiNetHooked = true;
+  window.__vakroktiInFlight = 0;
+  window.__vakroktiLastNetDone = Date.now();
+
+  if (window.fetch) {
+    var origFetch = window.fetch;
+    window.fetch = function() {
+      window.__vakroktiInFlight++;
+      return origFetch.apply(this, arguments).then(function(res) {
+        window.__vakroktiInFlight = Math.max(0, window.__vakroktiInFlight - 1);
+        window.__vakroktiLastNetDone = Date.now();
+        return res;
+      }, function(err) {
+        window.__vakroktiInFlight = Math.max(0, window.__vakroktiInFlight - 1);
+        window.__vakroktiLastNetDone = Date.now();
+        throw err;
+      });
+    };
+  }
+
+  if (window.XMLHttpRequest && window.XMLHttpRequest.prototype) {
+    var origSend = window.XMLHttpRequest.prototype.send;
+    window.XMLHttpRequest.prototype.send = function() {
+      window.__vakroktiInFlight++;
+      var done = false;
+      function dec() {
+        if (done) return;
+        done = true;
+        window.__vakroktiInFlight = Math.max(0, window.__vakroktiInFlight - 1);
+        window.__vakroktiLastNetDone = Date.now();
+      }
+      this.addEventListener('loadend', dec);
+      this.addEventListener('error', dec);
+      this.addEventListener('abort', dec);
+      return origSend.apply(this, arguments);
+    };
+  }
+})();
+"""
+
+    /**
      * Resilient DOM extractor for kdpreports.amazon.com/dashboard.
-     * Locates Today, Yesterday and This month tabs by visible text and reads
-     * Estimated royalties, Orders and KENP cards for each tab.
+     * - Works in headless/unattached WebViews (does not rely on offsetParent).
+     * - Fires full pointer/mouse/click events on the clickable tab element.
+     * - Waits for in-flight KDP API requests and DOM updates after each tab click.
+     * - Never silently copies Today's numbers into Yesterday or This month if a tab cannot be activated.
      */
     val SCRIPT: String = """
 (function() {
@@ -41,24 +90,79 @@ object KdpExtractorJs {
     return new Promise(function(resolve) { setTimeout(resolve, ms); });
   }
 
-  function findTabElement(label) {
+  function isStyleVisible(el) {
+    if (!el || el.nodeType !== 1) return false;
+    try {
+      var cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') {
+        return false;
+      }
+    } catch (e) {}
+    return true;
+  }
+
+  function findTabCandidates(label) {
     var target = label.toLowerCase();
-    var selectors = 'button, [role="tab"], a, li, div, span';
-    var nodes = document.querySelectorAll(selectors);
-    var fallback = null;
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (!el.offsetParent) continue;
-      var txt = norm(el.innerText || el.textContent).toLowerCase();
-      if (txt === target) {
-        var tag = el.tagName.toLowerCase();
-        if (tag === 'button' || tag === 'a' || el.getAttribute('role') === 'tab') {
-          return el;
+    var all = document.querySelectorAll('button, [role="tab"], a, li, label, span, div');
+    var exactLeaves = [];
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!isStyleVisible(el)) continue;
+      var txt = norm(el.textContent).toLowerCase();
+      if (txt !== target) continue;
+
+      // Prefer leaf or near-leaf elements (avoid huge wrapper divs)
+      var hasMatchingChild = false;
+      for (var c = 0; c < el.children.length; c++) {
+        if (norm(el.children[c].textContent).toLowerCase() === target) {
+          hasMatchingChild = true;
+          break;
         }
-        if (!fallback) fallback = el;
+      }
+      if (!hasMatchingChild) {
+        exactLeaves.push(el);
       }
     }
-    return fallback;
+
+    var results = [];
+    for (var j = 0; j < exactLeaves.length; j++) {
+      var leaf = exactLeaves[j];
+      var interactive = leaf.closest('button, [role="tab"], a, li, label, [tabindex]') || leaf;
+      if (results.indexOf(interactive) === -1) results.push(interactive);
+      if (results.indexOf(leaf) === -1) results.push(leaf);
+    }
+    return results;
+  }
+
+  function fireClick(el) {
+    if (!el) return;
+    try { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    try { if (el.focus) el.focus(); } catch (e) {}
+
+    var evOpts = { bubbles: true, cancelable: true, composed: true, view: window };
+    var types = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
+    for (var i = 0; i < types.length; i++) {
+      try {
+        var ev = (types[i].indexOf('pointer') === 0 && window.PointerEvent)
+          ? new PointerEvent(types[i], evOpts)
+          : new MouseEvent(types[i], evOpts);
+        el.dispatchEvent(ev);
+      } catch (e) {}
+    }
+    try { el.click(); } catch (e) {}
+
+    // If wrapped in a React component, also invoke direct onClick prop if present
+    try {
+      var keys = Object.keys(el);
+      for (var k = 0; k < keys.length; k++) {
+        if (keys[k].indexOf('__reactProps') === 0) {
+          var props = el[keys[k]];
+          if (props && typeof props.onClick === 'function') {
+            props.onClick({ preventDefault: function(){}, stopPropagation: function(){}, target: el, currentTarget: el });
+          }
+        }
+      }
+    } catch (e) {}
   }
 
   function extractCardValue(headingText, isCurrency) {
@@ -67,8 +171,8 @@ object KdpExtractorJs {
     var headingEl = null;
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
-      if (!el.offsetParent) continue;
-      var txt = norm(el.innerText || el.textContent).toLowerCase();
+      if (!isStyleVisible(el)) continue;
+      var txt = norm(el.textContent).toLowerCase();
       if (txt === target && el.children.length <= 2) {
         headingEl = el;
         break;
@@ -78,8 +182,8 @@ object KdpExtractorJs {
 
     var container = headingEl.parentElement;
     for (var depth = 0; depth < 4 && container; depth++) {
-      var full = norm(container.innerText || container.textContent);
-      if (full.length > headingText.length + 1 && full.length < 220) {
+      var full = norm(container.textContent);
+      if (full.length > headingText.length + 1 && full.length < 260) {
         var withoutHeading = full.replace(new RegExp(headingText, 'i'), '').trim();
         var currMatch = withoutHeading.match(/\(([A-Z]{3})\)/);
         var curr = currMatch ? currMatch[1] : '';
@@ -110,28 +214,76 @@ object KdpExtractorJs {
         orders: ord.value,
         kenp: kenp.value
       },
-      currency: roy.currency
+      currency: roy.currency,
+      sig: roy.value + '|' + ord.value + '|' + kenp.value
     };
   }
 
   function dashboardReady() {
-    var body = (document.body && document.body.innerText) ? document.body.innerText : '';
+    var body = (document.body && document.body.textContent) ? document.body.textContent : '';
     return body.indexOf('Estimated royalties') !== -1 &&
            body.indexOf('Orders') !== -1 &&
            body.indexOf('KENP') !== -1;
   }
 
+  function isTabMarkedActive(el) {
+    if (!el) return false;
+    var cur = el;
+    for (var d = 0; d < 3 && cur; d++) {
+      if (cur.getAttribute && cur.getAttribute('aria-selected') === 'true') return true;
+      var cls = (cur.className && typeof cur.className === 'string') ? cur.className.toLowerCase() : '';
+      if (cls.indexOf('active') !== -1 || cls.indexOf('selected') !== -1) return true;
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  async function waitForNetworkAndDom(prevSig, clickedEl, maxWaitMs) {
+    var start = Date.now();
+    var clickTime = start;
+    // Give React/browser a moment to kick off any fetch/XHR
+    await sleep(450);
+
+    var changed = false;
+    while (Date.now() - start < maxWaitMs) {
+      var inFlight = window.__vakroktiInFlight || 0;
+      var snap = readCurrentCards();
+      var valuesReady = snap.metrics.royalties !== '--' || snap.metrics.orders !== '--' || snap.metrics.kenp !== '--';
+      if (snap.sig !== prevSig && valuesReady) {
+        changed = true;
+      }
+
+      // If network activity happened after click and is now idle for 500ms, we are done
+      var netHappened = (window.__vakroktiLastNetDone || 0) > clickTime;
+      var netIdleMs = Date.now() - (window.__vakroktiLastNetDone || clickTime);
+
+      if (inFlight === 0 && valuesReady) {
+        if (changed && netIdleMs >= 350) {
+          return { snap: snap, changed: true };
+        }
+        if (netHappened && netIdleMs >= 700) {
+          return { snap: snap, changed: changed };
+        }
+        if (Date.now() - start >= 2400 && isTabMarkedActive(clickedEl)) {
+          return { snap: snap, changed: changed };
+        }
+      }
+      await sleep(250);
+    }
+    return { snap: readCurrentCards(), changed: changed };
+  }
+
   async function run() {
     try {
       var waited = 0;
-      while (!dashboardReady() && waited < 18000) {
+      while (!dashboardReady() && waited < 20000) {
         if (isSignInUrl(window.location.href)) {
           window.__vakroktiRunning = false;
           if (window.KdpBridge) window.KdpBridge.onAuthRequired();
           return;
         }
-        await sleep(500);
-        waited += 500;
+        await sleep(400);
+        waited += 400;
       }
 
       if (!dashboardReady()) {
@@ -140,7 +292,17 @@ object KdpExtractorJs {
         return;
       }
 
-      await sleep(600);
+      // Wait for initial KDP data fetch to settle
+      var settleStart = Date.now();
+      while (Date.now() - settleStart < 6000) {
+        var s0 = readCurrentCards();
+        if ((window.__vakroktiInFlight || 0) === 0 && s0.metrics.royalties !== '--') {
+          await sleep(500);
+          break;
+        }
+        await sleep(300);
+      }
+
       var result = {
         today: { royalties: '--', orders: '--', kenp: '--' },
         yesterday: { royalties: '--', orders: '--', kenp: '--' },
@@ -154,20 +316,51 @@ object KdpExtractorJs {
         { key: 'thisMonth', label: 'This month' }
       ];
 
+      var prevSig = '';
       for (var t = 0; t < tabs.length; t++) {
         var tab = tabs[t];
-        var el = findTabElement(tab.label);
-        if (el) {
-          el.click();
-          await sleep(1100);
+        var candidates = findTabCandidates(tab.label);
+
+        if (t === 0) {
+          // Ensure Today is active (click if candidates exist and not active)
+          if (candidates.length > 0 && !isTabMarkedActive(candidates[0])) {
+            fireClick(candidates[0]);
+            var w0 = await waitForNetworkAndDom(prevSig, candidates[0], 5000);
+            result.today = w0.snap.metrics;
+            if (w0.snap.currency) result.currency = w0.snap.currency;
+            prevSig = w0.snap.sig;
+          } else {
+            var snap0 = readCurrentCards();
+            result.today = snap0.metrics;
+            if (snap0.currency) result.currency = snap0.currency;
+            prevSig = snap0.sig;
+          }
+        } else {
+          if (candidates.length === 0) {
+            // Do NOT replicate Today's numbers if the tab wasn't found
+            result[tab.key] = { royalties: '--', orders: '--', kenp: '--' };
+            continue;
+          }
+
+          var chosen = candidates[0];
+          fireClick(chosen);
+          var waitRes = await waitForNetworkAndDom(prevSig, chosen, 6500);
+
+          // If neither DOM values nor active state changed, try secondary candidate (leaf/parent)
+          if (!waitRes.changed && !isTabMarkedActive(chosen) && candidates.length > 1) {
+            fireClick(candidates[1]);
+            waitRes = await waitForNetworkAndDom(prevSig, candidates[1], 5500);
+          }
+
+          result[tab.key] = waitRes.snap.metrics;
+          if (waitRes.snap.currency) result.currency = waitRes.snap.currency;
+          prevSig = waitRes.snap.sig;
         }
-        var snap = readCurrentCards();
-        result[tab.key] = snap.metrics;
-        if (snap.currency) result.currency = snap.currency;
       }
 
-      var todayEl = findTabElement('Today');
-      if (todayEl) todayEl.click();
+      // Restore Today tab at the end
+      var todayCands = findTabCandidates('Today');
+      if (todayCands.length > 0) fireClick(todayCands[0]);
 
       window.__vakroktiRunning = false;
       if (window.KdpBridge) {

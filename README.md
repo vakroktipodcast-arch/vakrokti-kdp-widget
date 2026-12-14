@@ -4,19 +4,16 @@ An Android home-screen widget and companion app for Amazon KDP Reports, styled i
 
 ## Build the APK with GitHub Actions
 
-1. Create a new **private** repository on GitHub.
+1. Create a new **private** repository on GitHub (or push the updated files to your existing repo).
 2. Unzip `vakrokti-kdp-widget.zip` and upload all files (including the hidden `.github/workflows/build-apk.yml` folder) to the repository root, or push them with git:
    ```bash
-   git init
    git add .
-   git commit -m "Initial Vakrokti KDP Widget"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
-   git push -u origin main
+   git commit -m "Update Vakrokti KDP Widget"
+   git push origin main
    ```
 3. Open the **Actions** tab in your GitHub repository. The **Build Vakrokti KDP Widget APK** workflow starts automatically (you can also trigger it manually with **Run workflow**).
 4. Once the build finishes (about 2 minutes), scroll down to **Artifacts** and download `vakrokti-kdp-widget-apk`.
-5. Unzip the downloaded artifact on your Android phone and tap `app-debug.apk` to install it (allow installing unknown apps from your browser or file manager if prompted).
+5. Unzip the downloaded artifact on your Android phone and tap `app-debug.apk` to install or update it.
 
 ## First-time setup on Android
 

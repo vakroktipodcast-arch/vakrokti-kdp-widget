@@ -7,7 +7,6 @@
     android:orientation="vertical"
     android:padding="12dp">
 
-    <!-- Header bar: Vakrokti mark + title + Peacock Refresh button -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -43,7 +42,6 @@
             android:src="@drawable/ic_refresh" />
     </LinearLayout>
 
-    <!-- Peacock accent hairline -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="2dp"
@@ -66,7 +64,6 @@
             android:contentDescription="@null" />
     </LinearLayout>
 
-    <!-- Clickable body container -->
     <LinearLayout
         android:id="@+id/widget_body_container"
         android:layout_width="match_parent"
@@ -74,7 +71,6 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- Column Headers -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -128,7 +124,6 @@
                 android:textSize="9sp" />
         </LinearLayout>
 
-        <!-- Row 1: Today (Decoction surface highlight) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -188,7 +183,6 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Row 2: Yesterday -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -245,14 +239,12 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Hairline divider -->
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/vak_dark_hairline"
             android:contentDescription="@null" />
 
-        <!-- Row 3: This month -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -310,7 +302,6 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Status footer -->
         <TextView
             android:id="@+id/tv_widget_status"
             android:layout_width="match_parent"

@@ -2,11 +2,13 @@ package com.vakrokti.kdpwidget
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +26,7 @@ sealed class FetchResult {
 object KdpWebViewFetcher {
 
     @SuppressLint("SetJavaScriptEnabled")
-    suspend fun fetch(context: Context, timeoutMs: Long = 35_000L): FetchResult {
+    suspend fun fetch(context: Context, timeoutMs: Long = 45_000L): FetchResult {
         val result = withTimeoutOrNull(timeoutMs) {
             withContext(Dispatchers.Main) {
                 fetchOnMain(context.applicationContext)
@@ -66,10 +68,13 @@ object KdpWebViewFetcher {
                     javaScriptEnabled = true
                     domStorageEnabled = true
                     databaseEnabled = true
+                    cacheMode = WebSettings.LOAD_NO_CACHE
                     userAgentString = KdpExtractorJs.DESKTOP_LIKE_UA
                 }
 
-                // Give the headless WebView real dimensions so KDP tabs render cleanly
+                // Clear cached API/HTML responses so Refresh always fetches live KDP data
+                wv.clearCache(true)
+
                 val widthSpec = View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)
                 val heightSpec = View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY)
                 wv.measure(widthSpec, heightSpec)
@@ -99,6 +104,14 @@ object KdpWebViewFetcher {
                 }, "KdpBridge")
 
                 wv.webViewClient = object : WebViewClient() {
+                    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                        super.onPageStarted(view, url, favicon)
+                        val lower = (url ?: "").lowercase()
+                        if (lower.contains("kdpreports.amazon.com")) {
+                            view?.evaluateJavascript(KdpExtractorJs.NETWORK_HOOK_SCRIPT, null)
+                        }
+                    }
+
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
                         val lower = (url ?: "").lowercase()
@@ -110,6 +123,7 @@ object KdpWebViewFetcher {
                             return
                         }
                         if (lower.contains("kdpreports.amazon.com")) {
+                            view?.evaluateJavascript(KdpExtractorJs.NETWORK_HOOK_SCRIPT, null)
                             view?.evaluateJavascript(KdpExtractorJs.SCRIPT, null)
                         }
                     }

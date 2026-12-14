@@ -30,7 +30,6 @@ class MainActivity : AppCompatActivity() {
         setupIntervalSpinner()
         setupButtons()
 
-        // Ensure default periodic schedule is registered
         KdpSyncWorker.schedulePeriodic(this, KdpStore.getIntervalHours(this))
     }
 

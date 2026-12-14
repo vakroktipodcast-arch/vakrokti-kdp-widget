@@ -64,25 +64,20 @@ class KdpWidgetProvider : AppWidgetProvider() {
             val snapshot = KdpStore.load(context)
             val views = RemoteViews(context.packageName, R.layout.widget_kdp_reports)
 
-            // Header currency label
             views.setTextViewText(R.id.tv_col_royalties, "ROYALTIES (${snapshot.currency})")
 
-            // Today row
             views.setTextViewText(R.id.tv_today_royalties, snapshot.today.royalties)
             views.setTextViewText(R.id.tv_today_orders, snapshot.today.orders)
             views.setTextViewText(R.id.tv_today_kenp, snapshot.today.kenp)
 
-            // Yesterday row
             views.setTextViewText(R.id.tv_yesterday_royalties, snapshot.yesterday.royalties)
             views.setTextViewText(R.id.tv_yesterday_orders, snapshot.yesterday.orders)
             views.setTextViewText(R.id.tv_yesterday_kenp, snapshot.yesterday.kenp)
 
-            // This month row
             views.setTextViewText(R.id.tv_month_royalties, snapshot.thisMonth.royalties)
             views.setTextViewText(R.id.tv_month_orders, snapshot.thisMonth.orders)
             views.setTextViewText(R.id.tv_month_kenp, snapshot.thisMonth.kenp)
 
-            // Footer status
             val footer = when {
                 snapshot.isSyncing -> "Syncing..."
                 snapshot.authRequired -> snapshot.statusMessage
@@ -90,7 +85,6 @@ class KdpWidgetProvider : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.tv_widget_status, footer)
 
-            // Refresh button pending intent
             val refreshIntent = Intent(context, KdpWidgetProvider::class.java).apply {
                 action = ACTION_REFRESH
             }
@@ -102,7 +96,6 @@ class KdpWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.btn_widget_refresh, refreshPending)
 
-            // Tapping the body opens login if expired, otherwise MainActivity
             val openTarget = if (snapshot.authRequired) {
                 KdpLoginActivity::class.java
             } else {

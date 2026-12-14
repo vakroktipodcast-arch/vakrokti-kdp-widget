@@ -1,9 +1,11 @@
 package com.vakrokti.kdpwidget
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -30,6 +32,8 @@ class KdpLoginActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btn_login_extract).setOnClickListener {
             tvStatus.text = "Reading Today, Yesterday and This month..."
+            webView.evaluateJavascript(KdpExtractorJs.NETWORK_HOOK_SCRIPT, null)
+            webView.evaluateJavascript("window.__vakroktiRunning = false;", null)
             webView.evaluateJavascript(KdpExtractorJs.SCRIPT, null)
         }
 
@@ -41,8 +45,10 @@ class KdpLoginActivity : AppCompatActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
+            cacheMode = WebSettings.LOAD_NO_CACHE
             userAgentString = KdpExtractorJs.DESKTOP_LIKE_UA
         }
+        webView.clearCache(true)
 
         webView.addJavascriptInterface(object {
             @JavascriptInterface
@@ -78,6 +84,14 @@ class KdpLoginActivity : AppCompatActivity() {
         }, "KdpBridge")
 
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                val lower = (url ?: "").lowercase()
+                if (lower.contains("kdpreports.amazon.com")) {
+                    view?.evaluateJavascript(KdpExtractorJs.NETWORK_HOOK_SCRIPT, null)
+                }
+            }
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 val lower = (url ?: "").lowercase()
@@ -86,6 +100,7 @@ class KdpLoginActivity : AppCompatActivity() {
                     !lower.contains("/ap/mfa")
                 ) {
                     tvStatus.text = "Signed in. Reading KDP tabs..."
+                    view?.evaluateJavascript(KdpExtractorJs.NETWORK_HOOK_SCRIPT, null)
                     view?.evaluateJavascript(KdpExtractorJs.SCRIPT, null)
                 }
             }
