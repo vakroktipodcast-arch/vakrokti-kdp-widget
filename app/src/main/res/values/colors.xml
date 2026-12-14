@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vak_ink">#181410</color>
+    <color name="vak_decoction">#2E211A</color>
+    <color name="vak_bone">#E8DECB</color>
+    <color name="vak_bone_dim">#C8BCA6</color>
+    <color name="vak_parchment">#F3ECDD</color>
+    <color name="vak_peacock">#0F6E62</color>
+    <color name="vak_peacock_deep">#0A4F47</color>
+    <color name="vak_sindoor">#C2451F</color>
+    <color name="vak_haldi">#C2932F</color>
+    <color name="vak_muted">#6E6253</color>
+    <color name="vak_muted_on_dark">#9D8F7B</color>
+    <color name="vak_hairline">#CDBF9F</color>
+    <color name="vak_dark_hairline">#3A2C23</color>
+</resources>

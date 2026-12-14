@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vakrokti KDP</string>
+    <string name="title_kdp_login">Sign in to KDP</string>
+    <string name="brand_wordmark">VAKROKTI</string>
+    <string name="widget_header">KDP REPORTS</string>
+    <string name="section_live_snapshot">LIVE SNAPSHOT</string>
+    <string name="section_auto_refresh">BACKGROUND SYNC</string>
+    <string name="col_period">PERIOD</string>
+    <string name="col_royalties">ROYALTIES</string>
+    <string name="col_orders">ORDERS</string>
+    <string name="col_kenp">KENP</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_yesterday">Yesterday</string>
+    <string name="tab_this_month">This month</string>
+    <string name="status_initial">Sign in to sync</string>
+    <string name="action_refresh_now">Refresh now</string>
+    <string name="action_sign_in">Sign in to KDP</string>
+    <string name="action_capture">Capture now</string>
+    <string name="action_close">Close</string>
+    <string name="login_prompt">Sign in to Amazon KDP below</string>
+    <string name="auto_refresh_help">Your session stays local on this device. Pick how often the widget syncs in the background.</string>
+    <string name="widget_setup_note">To add the widget, long-press your home screen, open Widgets and place Vakrokti KDP.</string>
+    <string name="cd_vakrokti_mark">Vakrokti mark</string>
+    <string name="cd_refresh">Refresh KDP numbers</string>
+</resources>

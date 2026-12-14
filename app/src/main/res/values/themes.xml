@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VakroktiKdp" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/vak_peacock</item>
+        <item name="colorPrimaryDark">@color/vak_ink</item>
+        <item name="colorAccent">@color/vak_peacock</item>
+        <item name="android:statusBarColor">@color/vak_ink</item>
+        <item name="android:windowBackground">@color/vak_bone</item>
+    </style>
+</resources>

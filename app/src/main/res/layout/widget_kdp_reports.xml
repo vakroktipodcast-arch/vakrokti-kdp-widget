@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_ink"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Header bar: Vakrokti mark + title + Peacock Refresh button -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="16dp"
+            android:contentDescription="@string/cd_vakrokti_mark"
+            android:src="@drawable/ic_vakrokti_mark_reversed" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.16"
+            android:text="@string/widget_header"
+            android:textColor="@color/vak_bone"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btn_widget_refresh"
+            android:layout_width="32dp"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_btn_peacock"
+            android:contentDescription="@string/cd_refresh"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_refresh" />
+    </LinearLayout>
+
+    <!-- Peacock accent hairline -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="2dp"
+            android:background="@color/vak_peacock"
+            android:contentDescription="@null" />
+
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_gravity="center_vertical"
+            android:layout_weight="1"
+            android:background="@color/vak_dark_hairline"
+            android:contentDescription="@null" />
+    </LinearLayout>
+
+    <!-- Clickable body container -->
+    <LinearLayout
+        android:id="@+id/widget_body_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Column Headers -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.15"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.1"
+                android:text="@string/col_period"
+                android:textColor="@color/vak_muted_on_dark"
+                android:textSize="9sp" />
+
+            <TextView
+                android:id="@+id/tv_col_royalties"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.35"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:letterSpacing="0.06"
+                android:text="@string/col_royalties"
+                android:textColor="@color/vak_muted_on_dark"
+                android:textSize="9sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.75"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:letterSpacing="0.06"
+                android:text="@string/col_orders"
+                android:textColor="@color/vak_muted_on_dark"
+                android:textSize="9sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.85"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:letterSpacing="0.06"
+                android:text="@string/col_kenp"
+                android:textColor="@color/vak_muted_on_dark"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <!-- Row 1: Today (Decoction surface highlight) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_widget_row_today"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="5dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.15"
+                android:fontFamily="serif"
+                android:text="@string/tab_today"
+                android:textColor="@color/vak_bone"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_today_royalties"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.35"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_bone"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_today_orders"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.75"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_bone"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tv_today_kenp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.85"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_haldi"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Row 2: Yesterday -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="5dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.15"
+                android:fontFamily="serif"
+                android:text="@string/tab_yesterday"
+                android:textColor="@color/vak_bone_dim"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tv_yesterday_royalties"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.35"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_bone"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tv_yesterday_orders"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.75"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_bone_dim"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tv_yesterday_kenp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.85"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_bone_dim"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Hairline divider -->
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/vak_dark_hairline"
+            android:contentDescription="@null" />
+
+        <!-- Row 3: This month -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.15"
+                android:fontFamily="serif"
+                android:text="@string/tab_this_month"
+                android:textColor="@color/vak_bone_dim"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tv_month_royalties"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.35"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_bone"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_month_orders"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.75"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_bone_dim"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tv_month_kenp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.85"
+                android:fontFamily="monospace"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="--"
+                android:textColor="@color/vak_bone_dim"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Status footer -->
+        <TextView
+            android:id="@+id/tv_widget_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="monospace"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:singleLine="true"
+            android:text="@string/status_initial"
+            android:textColor="@color/vak_muted_on_dark"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/vak_bone"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Vakrokti horizontal lockup -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="42dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/cd_vakrokti_mark"
+                android:src="@drawable/ic_vakrokti_mark" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:letterSpacing="0.18"
+                    android:text="@string/brand_wordmark"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.2"
+                    android:text="@string/widget_header"
+                    android:textColor="@color/vak_peacock_deep"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Hairline rule -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="20dp"
+            android:background="@color/vak_hairline" />
+
+        <!-- Metrics Card (Parchment surface) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_parchment"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.16"
+                android:text="@string/section_live_snapshot"
+                android:textColor="@color/vak_peacock_deep"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <!-- Header row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:paddingBottom="6dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.1"
+                    android:fontFamily="monospace"
+                    android:text="@string/col_period"
+                    android:textColor="@color/vak_muted"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tv_main_col_royalties"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.3"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="@string/col_royalties"
+                    android:textColor="@color/vak_muted"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="@string/col_orders"
+                    android:textColor="@color/vak_muted"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="@string/col_kenp"
+                    android:textColor="@color/vak_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/vak_hairline" />
+
+            <!-- Today -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.1"
+                    android:fontFamily="serif"
+                    android:text="@string/tab_today"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_main_today_royalties"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.3"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_main_today_orders"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tv_main_today_kenp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_peacock_deep"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/vak_hairline" />
+
+            <!-- Yesterday -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.1"
+                    android:fontFamily="serif"
+                    android:text="@string/tab_yesterday"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tv_main_yesterday_royalties"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.3"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tv_main_yesterday_orders"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tv_main_yesterday_kenp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/vak_hairline" />
+
+            <!-- This month -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingTop="10dp"
+                android:paddingBottom="6dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.1"
+                    android:fontFamily="serif"
+                    android:text="@string/tab_this_month"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tv_main_month_royalties"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.3"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_main_month_orders"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tv_main_month_kenp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.8"
+                    android:fontFamily="monospace"
+                    android:gravity="end"
+                    android:text="--"
+                    android:textColor="@color/vak_ink"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_main_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="monospace"
+                android:text="@string/status_initial"
+                android:textColor="@color/vak_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Action buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_sync_now"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_peacock"
+                android:fontFamily="monospace"
+                android:text="@string/action_refresh_now"
+                android:textAllCaps="false"
+                android:textColor="@color/vak_bone"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btn_sign_in"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_outline_ink"
+                android:fontFamily="monospace"
+                android:text="@string/action_sign_in"
+                android:textAllCaps="false"
+                android:textColor="@color/vak_ink"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Auto-refresh schedule card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_card_parchment"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.16"
+                android:text="@string/section_auto_refresh"
+                android:textColor="@color/vak_peacock_deep"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="serif"
+                android:text="@string/auto_refresh_help"
+                android:textColor="@color/vak_muted"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/spinner_interval"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp" />
+        </LinearLayout>
+
+        <!-- Widget setup hint -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="serif"
+            android:text="@string/widget_setup_note"
+            android:textColor="@color/vak_muted"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>
